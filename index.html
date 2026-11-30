@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Students API Tester</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171a23;
+      --card-2: #1e222e;
+      --border: #2a3040;
+      --text: #e6e9f0;
+      --muted: #8b94a7;
+      --accent: #4f8cff;
+      --accent-hover: #3b78eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .role-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--muted);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .lookup-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .lookup-bar input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .student-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .student-meta {
+      min-width: 200px;
+      flex: 1;
+    }
+
+    .student-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pill-active {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .pill-inactive {
+      background: rgba(139, 148, 167, 0.15);
+      color: var(--muted);
+    }
+
+    .student-sub {
+      color: var(--muted);
+      font-size: 0.83rem;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .skill-tag {
+      background: #252b3b;
+      color: #c7d2fe;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .student-actions {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 0;
+      text-align: center;
+    }
+
+    .response-box {
+      margin-top: 18px;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .status-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .status-2xx { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .status-4xx { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .status-5xx { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    pre {
+      margin: 0;
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      max-height: 280px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Students API Tester</h1>
+        <p class="subtitle">Express + Mongoose CRUD playground (GET / POST / PUT / DELETE)</p>
+      </div>
+      <button class="btn-ghost" id="refreshBtn" type="button">Refresh List</button>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 id="formTitle">Create Student</h2>
+        <form id="studentForm" novalidate>
+          <input type="hidden" id="studentId" />
+
+          <label for="name">Name (min 2 chars)</label>
+          <input id="name" type="text" placeholder="e.g. Giorgi" required />
+
+          <label for="age">Age (16 - 100)</label>
+          <input id="age" type="number" placeholder="e.g. 19" required />
+
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="e.g. gio@example.com" required />
+
+          <label for="skills">Skills (optional, comma separated)</label>
+          <input id="skills" type="text" placeholder="e.g. js, node, mongodb" />
+
+          <div class="role-row">
+            <div>
+              <label for="role">Role / Type (optional)</label>
+              <input id="role" type="text" list="roleOptions" placeholder="student, job, person..." />
+            </div>
+            <div>
+              <label for="roleRating">Rating /10 (opt)</label>
+              <input id="roleRating" type="number" step="0.5" placeholder="0 - 10" />
+            </div>
+          </div>
+          <datalist id="roleOptions">
+            <option value="student"></option>
+            <option value="job"></option>
+            <option value="person"></option>
+            <option value="intern"></option>
+            <option value="freelancer"></option>
+          </datalist>
+
+          <label class="checkbox-row">
+            <input id="isActive" type="checkbox" checked />
+            <span>isActive</span>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="submitBtn" type="submit">POST /students</button>
+            <button class="btn-ghost" id="cancelEditBtn" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Students</span>
+          <span class="subtitle" id="countLabel">0 total</span>
+        </h2>
+
+        <div class="lookup-bar">
+          <input id="lookupId" type="text" placeholder="Test GET /students/:id (paste Mongo ID)" />
+          <button class="btn-ghost" id="lookupBtn" type="button">Find by ID</button>
+        </div>
+
+        <div class="student-list" id="studentList">
+          <div class="empty">Loading students...</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card response-box">
+      <h2>Last API Response</h2>
+      <div class="status-line" id="statusLine">
+        <span class="status-badge status-2xx" id="statusCode">READY</span>
+        <span id="requestMeta">Waiting for request...</span>
+      </div>
+      <pre id="responseOutput">{}</pre>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('studentForm');
+    const formTitle = document.getElementById('formTitle');
+    const studentIdInput = document.getElementById('studentId');
+    const nameInput = document.getElementById('name');
+    const ageInput = document.getElementById('age');
+    const emailInput = document.getElementById('email');
+    const skillsInput = document.getElementById('skills');
+    const roleInput = document.getElementById('role');
+    const roleRatingInput = document.getElementById('roleRating');
+    const isActiveInput = document.getElementById('isActive');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const lookupIdInput = document.getElementById('lookupId');
+    const lookupBtn = document.getElementById('lookupBtn');
+    const studentList = document.getElementById('studentList');
+    const countLabel = document.getElementById('countLabel');
+    const statusCodeEl = document.getElementById('statusCode');
+    const requestMetaEl = document.getElementById('requestMeta');
+    const responseOutput = document.getElementById('responseOutput');
+
+    let studentsCache = [];
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+
+    const showResponse = (method, url, status, payload) => {
+      statusCodeEl.textContent = status;
+      statusCodeEl.className = 'status-badge ' + (
+        status >= 500 ? 'status-5xx' : status >= 400 ? 'status-4xx' : 'status-2xx'
+      );
+      requestMetaEl.textContent = `${method} ${url}`;
+      responseOutput.textContent = JSON.stringify(payload, null, 2);
+    };
+
+    const apiRequest = async (method, url, body) => {
+      const opts = { method, headers: {} };
+      if (body !== undefined) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+      }
+
+      const res = await fetch(url, opts);
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = { message: 'Non-JSON response' };
+      }
+      showResponse(method, url, res.status, data);
+      return { ok: res.ok, status: res.status, data };
+    };
+
+    const resetForm = () => {
+      studentIdInput.value = '';
+      form.reset();
+      isActiveInput.checked = true;
+      formTitle.textContent = 'Create Student';
+      submitBtn.textContent = 'POST /students';
+      cancelEditBtn.hidden = true;
+    };
+
+    const startEdit = (student) => {
+      studentIdInput.value = student._id;
+      nameInput.value = student.name || '';
+      ageInput.value = student.age ?? '';
+      emailInput.value = student.email || '';
+      skillsInput.value = Array.isArray(student.skills) ? student.skills.join(', ') : '';
+      roleInput.value = typeof student.role === 'string' ? student.role : (student.role?.title || '');
+      roleRatingInput.value = student.role?.rating ?? '';
+      isActiveInput.checked = Boolean(student.isActive);
+      formTitle.textContent = 'Edit Student';
+      submitBtn.textContent = 'PUT /students/:id';
+      cancelEditBtn.hidden = false;
+      nameInput.focus();
+    };
+
+    const renderStudents = (students) => {
+      studentsCache = Array.isArray(students) ? students : [];
+      countLabel.textContent = `${studentsCache.length} total`;
+
+      if (!studentsCache.length) {
+        studentList.innerHTML = '<div class="empty">No students in database yet.</div>';
+        return;
+      }
+
+      studentList.innerHTML = studentsCache
+        .map((s) => {
+          const skills = (s.skills || [])
+            .map((sk) => `<span class="skill-tag">${escapeHtml(sk)}</span>`)
+            .join('');
+
+          const roleTitle = typeof s.role === 'string' ? s.role : s.role?.title;
+          const hasRating = s.role?.rating !== undefined && s.role?.rating !== null;
+          const roleLabel = [roleTitle, hasRating ? `${s.role.rating}/10` : ''].filter(Boolean).join(' • ');
+
+          return `
+            <div class="student-item">
+              <div class="student-meta">
+                <div class="student-name">
+                  <span>${escapeHtml(s.name)} (${escapeHtml(s.age)})</span>
+                  <span class="pill ${s.isActive ? 'pill-active' : 'pill-inactive'}">
+                    ${s.isActive ? 'active' : 'inactive'}
+                  </span>
+                  ${roleLabel ? `<span class="pill pill-inactive">${escapeHtml(roleLabel)}</span>` : ''}
+                </div>
+                <div class="student-sub">${escapeHtml(s.email)} • id: <code>${escapeHtml(s._id)}</code></div>
+                ${skills ? `<div class="skills">${skills}</div>` : ''}
+              </div>
+              <div class="student-actions">
+                <button class="btn-ghost btn-sm" type="button" data-action="edit" data-id="${escapeHtml(s._id)}">Edit</button>
+                <button class="btn-danger btn-sm" type="button" data-action="delete" data-id="${escapeHtml(s._id)}">Delete</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    };
+
+    const loadStudents = async () => {
+      try {
+        const res = await apiRequest('GET', '/students');
+        if (res.ok) {
+          renderStudents(res.data);
+        } else {
+          studentList.innerHTML = '<div class="empty">Failed to load students.</div>';
+        }
+      } catch (err) {
+        showResponse('GET', '/students', 500, { error: err.message });
+        studentList.innerHTML = '<div class="empty">Could not reach server.</div>';
+      }
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = studentIdInput.value.trim();
+      const rawAge = ageInput.value.trim();
+      const skills = skillsInput.value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const roleTitle = roleInput.value.trim();
+      const rawRating = roleRatingInput.value.trim();
+      const roleRating = rawRating === '' ? null : Number(rawRating);
+
+      const payload = {
+        name: nameInput.value.trim(),
+        age: rawAge === '' ? undefined : Number(rawAge),
+        email: emailInput.value.trim(),
+        isActive: isActiveInput.checked,
+        skills,
+      };
+
+      if (roleTitle || roleRating !== null) {
+        payload.role = {
+          ...(roleTitle ? { title: roleTitle } : id ? { title: '' } : {}),
+          ...(roleRating !== null ? { rating: roleRating } : id ? { rating: null } : {}),
+        };
+      } else if (id) {
+        payload.role = { title: '', rating: null };
+      }
+
+      const res = id
+        ? await apiRequest('PUT', `/students/${encodeURIComponent(id)}`, payload)
+        : await apiRequest('POST', '/students', payload);
+
+      if (res.ok) {
+        resetForm();
+        await loadStudents();
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', resetForm);
+    refreshBtn.addEventListener('click', loadStudents);
+
+    lookupBtn.addEventListener('click', async () => {
+      const id = lookupIdInput.value.trim();
+      if (!id) return;
+      await apiRequest('GET', `/students/${encodeURIComponent(id)}`);
+    });
+
+    studentList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+
+      if (action === 'edit') {
+        const student = studentsCache.find((s) => s._id === id);
+        if (student) startEdit(student);
+      } else if (action === 'delete') {
+        const res = await apiRequest('DELETE', `/students/${encodeURIComponent(id)}`);
+        if (res.ok) {
+          if (studentIdInput.value === id) resetForm();
+          await loadStudents();
+        }
+      }
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>
